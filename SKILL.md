@@ -1,6 +1,6 @@
 ---
 name: meeting-recorder
-description: 회의나 강의가 시작될 때 녹음 여부를 물어보고, 녹음 후 한국어로 핵심 결정사항과 액션 아이템을 요약해주는 스킬. "회의 시작", "강의 시작", "녹음해줘", "회의 기록해줘", "meeting start", "lecture start", "record meeting", "/meeting", "/lecture" 같은 말이 나오면 반드시 이 스킬을 사용한다. 텍스트 형태의 회의록이나 녹취록을 붙여넣거나 파일로 줄 때도 이 스킬을 사용해서 요약한다. 회의나 강의 관련 키워드가 나오면 적극적으로 이 스킬을 발동한다.
+description: 회의나 강의가 시작될 때 녹음 여부를 물어보고, 녹음 후 한국어로 핵심 결정사항과 액션 아이템을 요약해주는 스킬. "회의 시작", "강의 시작", "녹음해줘", "회의 기록해줘", "meeting start", "lecture start", "record meeting", "/meeting", "/lecture" 같은 말이 나오면 반드시 이 스킬을 사용한다. 텍스트 형태의 회의록이나 녹취록을 붙여넣거나 파일로 줄 때도 이 스킬을 사용해서 요약한다. 회의나 강의 관련 키워드가 나오면 적극적으로 이 스킬을 발동한다. 또한 "오늘 뉴스", "뉴스 보여줘", "장애인 뉴스", "daily news" 같은 말이 나오면 daily_news.py를 실행하여 뉴스를 수집한다.
 ---
 
 # 회의/강의 녹음 및 요약 스킬
@@ -194,3 +194,48 @@ pip install openai-whisper
   - 녹취록: meeting-20241215_transcript.txt  
   - 요약: meeting-20241215.md
 ```
+
+---
+
+## 매일 아침 뉴스 수집
+
+### 기능 개요
+- **대한민국 뉴스** 5개 + **장애인 뉴스** 5개를 매일 수집
+- RSS 피드 기반으로 외부 API 키 불필요
+- 결과를 `news-YYYYMMDD.md`로 iCloud "cloude folder"에 저장
+
+### 수동 실행
+```bash
+python3 scripts/daily_news.py
+```
+
+### 자동 실행 (크론 등록 — 매일 오전 8시)
+```bash
+bash scripts/setup_daily_news_cron.sh
+```
+
+### 뉴스 소스
+| 카테고리 | 소스 |
+|----------|------|
+| 대한민국 뉴스 | BBC 코리아, 연합뉴스, KBS 뉴스, 동아일보, 중앙일보, 경향신문, 한겨레 |
+| 장애인 뉴스 | 에이블뉴스, 비마이너, 웰페어뉴스, 뉴스FS |
+
+### 출력 형식
+```markdown
+# 📰 오늘의 뉴스 — 2025년 01월 15일
+
+## 🇰🇷 대한민국 뉴스 (상위 5개)
+### 1. [뉴스 제목]
+> 발행일
+내용 요약...
+🔗 링크
+
+## ♿ 장애인 뉴스 (상위 5개)
+### 1. [뉴스 제목]
+...
+```
+
+### 저장 위치
+- 기본: `~/Library/Mobile Documents/com~apple~CloudDocs/cloude folder/news-YYYYMMDD.md`
+- iCloud 없는 환경: `~/Documents/daily-news/news-YYYYMMDD.md`
+- 같은 날 재실행 시: `news-YYYYMMDD-2.md` 형식으로 번호 자동 부여
